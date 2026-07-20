@@ -4,8 +4,15 @@ const themes = [
   { id: 'apple', name: 'Apple' },
   { id: 'skyglass', name: 'Skyglass' },
   { id: 'midnight-radar', name: 'Midnight Radar' },
-  { id: 'aurora', name: 'Aurora' },
-  { id: 'midnight', name: 'Midnight' },
+  { id: 'sunlit-paper', name: 'Sunlit Paper' },
+  { id: 'aurora-pulse', name: 'Aurora Pulse' },
+  { id: 'coastal-calm', name: 'Coastal Calm' },
+  { id: 'storm-signal', name: 'Storm Signal' },
+  { id: 'alpine-ledger', name: 'Alpine Ledger' },
+  { id: 'citrus-forecast', name: 'Citrus Forecast' },
+  { id: 'monochrome-climate', name: 'Monochrome Climate' },
+  { id: 'desert-horizon', name: 'Desert Horizon' },
+  { id: 'neo-metro', name: 'Neo Metro' },
 ] as const;
 
 type ThemeId = (typeof themes)[number]['id'];

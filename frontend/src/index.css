@@ -29,7 +29,7 @@ body {
   --theme-accent-text: #183247;
 }
 
-:root[data-theme='aurora'] {
+:root[data-theme='aurora-pulse'] {
   --weather-background:
     radial-gradient(80% 75% at 10% 8%, rgba(104, 232, 191, 0.32) 0%, transparent 60%),
     radial-gradient(90% 85% at 90% 15%, rgba(135, 100, 238, 0.42) 0%, transparent 58%),
@@ -65,7 +65,18 @@ body {
   --theme-accent-text: #03141f;
 }
 
-:root[data-theme='midnight'] {
+:root[data-theme='sunlit-paper'] {
+  --weather-background:
+    radial-gradient(80% 85% at 95% 0%, rgba(244, 191, 89, 0.42) 0%, transparent 58%),
+    linear-gradient(135deg, #f7eedc 0%, #ede0c8 52%, #e2ceb0 100%);
+  --theme-panel: rgba(255, 250, 240, 0.92);
+  --theme-panel-hover: rgba(245, 229, 193, 0.9);
+  --theme-border: rgba(74, 57, 38, 0.2);
+  --theme-accent: #b06c1c;
+  --theme-accent-text: #fffaf1;
+}
+
+:root[data-theme='storm-signal'] {
   --weather-background:
     radial-gradient(85% 90% at 90% 0%, rgba(36, 104, 183, 0.28) 0%, transparent 65%),
     radial-gradient(90% 90% at 0% 100%, rgba(6, 42, 83, 0.72) 0%, transparent 60%),
@@ -75,6 +86,36 @@ body {
   --theme-border: rgba(187, 215, 255, 0.2);
   --theme-accent: #78bbff;
   --theme-accent-text: #0b1c30;
+}
+
+:root[data-theme='coastal-calm'] {
+  --weather-background: radial-gradient(80% 75% at 90% 0%, rgba(255, 212, 144, 0.58) 0%, transparent 55%), radial-gradient(85% 90% at 5% 100%, rgba(89, 202, 197, 0.5) 0%, transparent 62%), linear-gradient(155deg, #8ed8e4 0%, #64bdd4 52%, #449cad 100%);
+  --theme-panel: rgba(255, 255, 255, 0.78); --theme-panel-hover: rgba(255, 255, 255, 0.92); --theme-border: rgba(255, 255, 255, 0.7); --theme-accent: #e8785d; --theme-accent-text: #fff;
+}
+
+:root[data-theme='alpine-ledger'] {
+  --weather-background: radial-gradient(80% 75% at 94% 0%, rgba(185, 225, 247, 0.78) 0%, transparent 58%), linear-gradient(145deg, #e7f0f0 0%, #adc8ce 56%, #607f7b 100%);
+  --theme-panel: rgba(250, 253, 252, 0.84); --theme-panel-hover: rgba(255, 255, 255, 0.96); --theme-border: rgba(32, 78, 69, 0.2); --theme-accent: #1e6258; --theme-accent-text: #fff;
+}
+
+:root[data-theme='citrus-forecast'] {
+  --weather-background: radial-gradient(70% 80% at 90% 5%, rgba(255, 246, 119, 0.85) 0%, transparent 55%), radial-gradient(75% 75% at 0% 100%, rgba(84, 190, 243, 0.58) 0%, transparent 60%), linear-gradient(145deg, #ffbe34 0%, #ff913d 50%, #f47553 100%);
+  --theme-panel: rgba(255, 255, 255, 0.8); --theme-panel-hover: rgba(255, 255, 255, 0.94); --theme-border: rgba(255, 255, 255, 0.75); --theme-accent: #f05b39; --theme-accent-text: #fff;
+}
+
+:root[data-theme='monochrome-climate'] {
+  --weather-background: radial-gradient(100% 80% at 85% 0%, #525252 0%, transparent 60%), linear-gradient(145deg, #232323 0%, #0e0e0e 100%);
+  --theme-panel: rgba(255, 255, 255, 0.94); --theme-panel-hover: #fff; --theme-border: rgba(0, 0, 0, 0.16); --theme-accent: #111; --theme-accent-text: #fff;
+}
+
+:root[data-theme='desert-horizon'] {
+  --weather-background: radial-gradient(85% 68% at 85% 0%, rgba(247, 181, 112, 0.68) 0%, transparent 56%), radial-gradient(90% 65% at 15% 100%, rgba(106, 70, 112, 0.64) 0%, transparent 60%), linear-gradient(155deg, #d37b58 0%, #b55f58 54%, #65495c 100%);
+  --theme-panel: rgba(255, 245, 222, 0.84); --theme-panel-hover: rgba(255, 249, 235, 0.96); --theme-border: rgba(99, 57, 45, 0.2); --theme-accent: #a84d3e; --theme-accent-text: #fffaf0;
+}
+
+:root[data-theme='neo-metro'] {
+  --weather-background: linear-gradient(rgba(44, 255, 159, 0.05) 1px, transparent 1px), linear-gradient(90deg, rgba(44, 255, 159, 0.05) 1px, transparent 1px), linear-gradient(145deg, #26313b 0%, #121b24 100%); background-size: 28px 28px, 28px 28px, auto;
+  --theme-panel: rgba(19, 29, 39, 0.94); --theme-panel-hover: rgba(32, 47, 60, 0.98); --theme-border: rgba(205, 225, 237, 0.22); --theme-accent: #2cff9f; --theme-accent-text: #062416;
 }
 
 .theme-selector {
@@ -179,6 +220,165 @@ body {
   background: #38d7ff;
   box-shadow: 0 0 14px rgba(56, 215, 255, 0.85);
 }
+
+:root[data-theme='sunlit-paper'] body {
+  color: #2f2a24;
+  font-family: Georgia, Cambria, "Times New Roman", serif;
+}
+
+:root[data-theme='sunlit-paper'] aside,
+:root[data-theme='sunlit-paper'] section,
+:root[data-theme='sunlit-paper'] .weather-map-card {
+  border-color: rgba(74, 57, 38, 0.16) !important;
+  border-radius: 0.6rem !important;
+  background: rgba(255, 250, 240, 0.8) !important;
+  box-shadow: 0 1px 0 rgba(255, 255, 255, 0.75), 0 9px 24px rgba(99, 72, 35, 0.08);
+  color: #2f2a24;
+}
+
+:root[data-theme='sunlit-paper'] aside {
+  background: rgba(237, 224, 200, 0.72) !important;
+}
+
+:root[data-theme='sunlit-paper'] input {
+  border-color: rgba(74, 57, 38, 0.2) !important;
+  background: rgba(255, 252, 245, 0.86) !important;
+  color: #2f2a24 !important;
+}
+
+:root[data-theme='sunlit-paper'] input::placeholder {
+  color: rgba(47, 42, 36, 0.5) !important;
+}
+
+:root[data-theme='sunlit-paper'] h1,
+:root[data-theme='sunlit-paper'] h2,
+:root[data-theme='sunlit-paper'] .text-\[6\.5rem\] {
+  color: #2f2a24 !important;
+}
+
+:root[data-theme='sunlit-paper'] .text-white,
+:root[data-theme='sunlit-paper'] .text-white\/95,
+:root[data-theme='sunlit-paper'] .text-white\/90,
+:root[data-theme='sunlit-paper'] .text-white\/85 {
+  color: #2f2a24 !important;
+}
+
+:root[data-theme='sunlit-paper'] .text-white\/75,
+:root[data-theme='sunlit-paper'] .text-white\/70,
+:root[data-theme='sunlit-paper'] .text-white\/65,
+:root[data-theme='sunlit-paper'] .text-white\/60,
+:root[data-theme='sunlit-paper'] .text-white\/55,
+:root[data-theme='sunlit-paper'] .text-white\/50 {
+  color: rgba(47, 42, 36, 0.66) !important;
+}
+
+:root[data-theme='sunlit-paper'] .weather-map-marker__label,
+:root[data-theme='sunlit-paper'] .weather-map-popup .leaflet-popup-content-wrapper,
+:root[data-theme='sunlit-paper'] .weather-map-popup .leaflet-popup-tip {
+  background: #fffaf0;
+  color: #2f2a24;
+}
+
+:root[data-theme='sunlit-paper'] .weather-map-marker__pin {
+  border-color: #fffaf0;
+  background: #b06c1c;
+}
+
+:root[data-theme='aurora-pulse'] body {
+  font-family: ui-rounded, "Avenir Next", "Segoe UI", sans-serif;
+}
+
+:root[data-theme='aurora-pulse'] aside,
+:root[data-theme='aurora-pulse'] section,
+:root[data-theme='aurora-pulse'] .weather-map-card {
+  border-color: rgba(160, 236, 224, 0.24) !important;
+  background: linear-gradient(135deg, rgba(74, 69, 143, 0.48), rgba(22, 100, 105, 0.32)) !important;
+  box-shadow: 0 14px 36px rgba(13, 13, 52, 0.28);
+}
+
+:root[data-theme='storm-signal'] body,
+:root[data-theme='neo-metro'] body {
+  font-family: "Arial Narrow", "Roboto Condensed", "Segoe UI", sans-serif;
+}
+
+:root[data-theme='storm-signal'] aside,
+:root[data-theme='storm-signal'] section,
+:root[data-theme='storm-signal'] .weather-map-card {
+  border-color: rgba(255, 190, 76, 0.28) !important;
+  border-radius: 0.35rem !important;
+  background: rgba(13, 22, 34, 0.9) !important;
+  box-shadow: inset 4px 0 #ffb42b, 0 10px 28px rgba(0, 0, 0, 0.3);
+}
+
+:root[data-theme='neo-metro'] aside,
+:root[data-theme='neo-metro'] section,
+:root[data-theme='neo-metro'] .weather-map-card {
+  border-color: rgba(212, 229, 239, 0.25) !important;
+  border-radius: 0.25rem !important;
+  background: rgba(17, 27, 37, 0.92) !important;
+  box-shadow: inset 0 -2px #2cff9f;
+}
+
+:root[data-theme='coastal-calm'] body,
+:root[data-theme='alpine-ledger'] body,
+:root[data-theme='citrus-forecast'] body,
+:root[data-theme='monochrome-climate'] body,
+:root[data-theme='desert-horizon'] body {
+  color: #203a42;
+}
+
+:root[data-theme='coastal-calm'] body { font-family: ui-rounded, "Nunito", "Segoe UI", sans-serif; }
+:root[data-theme='alpine-ledger'] body { font-family: "Arial Narrow", "Segoe UI", sans-serif; }
+:root[data-theme='citrus-forecast'] body { font-family: ui-rounded, "Trebuchet MS", sans-serif; }
+:root[data-theme='monochrome-climate'] body { font-family: Arial, Helvetica, sans-serif; }
+:root[data-theme='desert-horizon'] body { font-family: "Trebuchet MS", Georgia, serif; }
+
+:root[data-theme='coastal-calm'] aside,
+:root[data-theme='coastal-calm'] section,
+:root[data-theme='coastal-calm'] .weather-map-card,
+:root[data-theme='alpine-ledger'] aside,
+:root[data-theme='alpine-ledger'] section,
+:root[data-theme='alpine-ledger'] .weather-map-card,
+:root[data-theme='citrus-forecast'] aside,
+:root[data-theme='citrus-forecast'] section,
+:root[data-theme='citrus-forecast'] .weather-map-card,
+:root[data-theme='monochrome-climate'] aside,
+:root[data-theme='monochrome-climate'] section,
+:root[data-theme='monochrome-climate'] .weather-map-card,
+:root[data-theme='desert-horizon'] aside,
+:root[data-theme='desert-horizon'] section,
+:root[data-theme='desert-horizon'] .weather-map-card {
+  border-color: var(--theme-border) !important;
+  background: var(--theme-panel) !important;
+  box-shadow: 0 10px 26px rgba(24, 48, 58, 0.12);
+  color: #203a42;
+}
+
+:root[data-theme='monochrome-climate'] aside,
+:root[data-theme='monochrome-climate'] section,
+:root[data-theme='monochrome-climate'] .weather-map-card { border-radius: 0.2rem !important; box-shadow: none; }
+
+:root[data-theme='coastal-calm'] .text-white,
+:root[data-theme='alpine-ledger'] .text-white,
+:root[data-theme='citrus-forecast'] .text-white,
+:root[data-theme='monochrome-climate'] .text-white,
+:root[data-theme='desert-horizon'] .text-white { color: #203a42 !important; }
+
+:root[data-theme='coastal-calm'] .text-white\/95,
+:root[data-theme='coastal-calm'] .text-white\/90,
+:root[data-theme='coastal-calm'] .text-white\/85,
+:root[data-theme='alpine-ledger'] .text-white\/95,
+:root[data-theme='alpine-ledger'] .text-white\/90,
+:root[data-theme='alpine-ledger'] .text-white\/85,
+:root[data-theme='citrus-forecast'] .text-white\/95,
+:root[data-theme='citrus-forecast'] .text-white\/90,
+:root[data-theme='citrus-forecast'] .text-white\/85,
+:root[data-theme='monochrome-climate'] .text-white\/95,
+:root[data-theme='monochrome-climate'] .text-white\/90,
+:root[data-theme='monochrome-climate'] .text-white\/85,
+:root[data-theme='desert-horizon'] .text-white\/95,
+:root[data-theme='desert-horizon'] .text-white\/90,
+:root[data-theme='desert-horizon'] .text-white\/85 { color: rgba(32, 58, 66, 0.78) !important; }
 
 @media (max-width: 640px) {
   .theme-selector {
