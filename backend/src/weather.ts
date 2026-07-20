@@ -181,10 +181,76 @@ export class SingaporeWeatherClient {
   ) {}
 
   async getCurrentWeather(latitude: number, longitude: number): Promise<WeatherSnapshot> {
-    const forecastPayload = await this.fetchLatestForecastPayload().catch(() => null);
-    return forecastPayload
-      ? this.snapshotFromPayload(forecastPayload, latitude, longitude)
-      : this.emptyForecastSnapshot();
+    // Weather stations differ by metric, so select the closest station that has a
+    // reading for each endpoint rather than assuming their station IDs match.
+    // `allSettled` lets a temporary outage for one feed leave the rest of the
+    // snapshot useful and refreshable.
+    const [
+      forecast,
+      temperature,
+      humidity,
+      rainfall,
+      windSpeed,
+      windDirection,
+      uv,
+      airQuality,
+      twentyFourHourForecast,
+      fourDayForecast,
+    ] = await Promise.allSettled([
+        this.fetchLatestForecastPayload(),
+        this.fetchNearestReading('air-temperature', latitude, longitude),
+        this.fetchNearestReading('relative-humidity', latitude, longitude),
+        this.fetchNearestReading('rainfall', latitude, longitude),
+        this.fetchNearestReading('wind-speed', latitude, longitude),
+        this.fetchNearestReading('wind-direction', latitude, longitude),
+        this.fetchUvIndex(),
+        this.fetchAirQuality(latitude, longitude),
+        this.fetchTwentyFourHourForecast(latitude, longitude),
+        this.fetchFourDayForecast(),
+      ]);
+
+    const snapshot =
+      forecast.status === 'fulfilled'
+        ? this.snapshotFromPayload(forecast.value, latitude, longitude)
+        : this.emptyForecastSnapshot();
+    const metricTimestamp = (result: PromiseSettledResult<{ timestamp: string | null }>) =>
+      result.status === 'fulfilled' ? result.value.timestamp : null;
+
+    return {
+      ...snapshot,
+      temperature_c: settledValue(temperature),
+      humidity_percent: settledValue(humidity),
+      rainfall_mm: settledValue(rainfall),
+      wind_speed_knots: settledValue(windSpeed),
+      wind_direction_degrees: settledValue(windDirection),
+      uv_index: settledValue(uv),
+      psi_twenty_four_hourly:
+        airQuality.status === 'fulfilled' ? airQuality.value.psi : null,
+      pm25_one_hourly: airQuality.status === 'fulfilled' ? airQuality.value.pm25 : null,
+      air_quality_region: airQuality.status === 'fulfilled' ? airQuality.value.region : null,
+      forecast_low_c:
+        twentyFourHourForecast.status === 'fulfilled' ? twentyFourHourForecast.value.low : null,
+      forecast_high_c:
+        twentyFourHourForecast.status === 'fulfilled' ? twentyFourHourForecast.value.high : null,
+      forecast_periods:
+        twentyFourHourForecast.status === 'fulfilled' ? twentyFourHourForecast.value.periods : [],
+      daily_forecast: fourDayForecast.status === 'fulfilled' ? fourDayForecast.value.days : [],
+      observed_at:
+        latestTimestamp([
+          snapshot.observed_at,
+          metricTimestamp(temperature),
+          metricTimestamp(humidity),
+          metricTimestamp(rainfall),
+          metricTimestamp(windSpeed),
+          metricTimestamp(windDirection),
+          metricTimestamp(uv),
+          airQuality.status === 'fulfilled' ? airQuality.value.timestamp : null,
+          twentyFourHourForecast.status === 'fulfilled'
+            ? twentyFourHourForecast.value.timestamp
+            : null,
+          fourDayForecast.status === 'fulfilled' ? fourDayForecast.value.timestamp : null,
+        ]) ?? snapshot.observed_at,
+    };
   }
 
   async fetchLatestForecastPayload(): Promise<ForecastPayload> {
@@ -548,7 +614,13 @@ function latestTimestamp(timestamps: Array<string | null>): string | null {
 
 function numberOrNull(value: number | string | undefined): number | null {
   const number = Number(value);
-  return Number.isNaN(number) ? null : number;
+  return Number.isFinite(number) ? number : null;
+}
+
+function settledValue(
+  result: PromiseSettledResult<{ value: number | null; timestamp: string | null }>,
+): number | null {
+  return result.status === 'fulfilled' ? result.value.value : null;
 }
 
 function valueForRegion(

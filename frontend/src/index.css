@@ -1,3 +1,5 @@
+@import 'leaflet/dist/leaflet.css';
+
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
@@ -10,12 +12,184 @@ body,
 
 body {
   @apply text-white antialiased;
-  background:
+  background: var(--weather-background);
+  background-attachment: fixed;
+  background-repeat: no-repeat;
+}
+
+:root {
+  --weather-background:
     radial-gradient(120% 80% at 70% 0%, rgba(255, 255, 255, 0.18) 0%, transparent 55%),
     radial-gradient(90% 70% at 10% 100%, rgba(80, 110, 150, 0.55) 0%, transparent 60%),
     linear-gradient(170deg, #6f8aa8 0%, #5a7591 35%, #4a627c 65%, #3c5066 100%);
-  background-attachment: fixed;
-  background-repeat: no-repeat;
+  --theme-panel: rgba(255, 255, 255, 0.1);
+  --theme-panel-hover: rgba(255, 255, 255, 0.18);
+  --theme-border: rgba(255, 255, 255, 0.2);
+  --theme-accent: rgba(255, 255, 255, 0.92);
+  --theme-accent-text: #183247;
+}
+
+:root[data-theme='aurora'] {
+  --weather-background:
+    radial-gradient(80% 75% at 10% 8%, rgba(104, 232, 191, 0.32) 0%, transparent 60%),
+    radial-gradient(90% 85% at 90% 15%, rgba(135, 100, 238, 0.42) 0%, transparent 58%),
+    linear-gradient(150deg, #182a4b 0%, #263768 45%, #163e4d 100%);
+  --theme-panel: rgba(214, 236, 255, 0.12);
+  --theme-panel-hover: rgba(214, 236, 255, 0.22);
+  --theme-border: rgba(194, 235, 255, 0.28);
+  --theme-accent: #9af5d3;
+  --theme-accent-text: #123d3b;
+}
+
+:root[data-theme='skyglass'] {
+  --weather-background:
+    radial-gradient(80% 70% at 85% 0%, rgba(255, 255, 255, 0.74) 0%, transparent 58%),
+    radial-gradient(90% 80% at 5% 100%, rgba(64, 190, 242, 0.54) 0%, transparent 62%),
+    linear-gradient(155deg, #55b9ec 0%, #2193d5 48%, #1671ad 100%);
+  --theme-panel: rgba(240, 251, 255, 0.42);
+  --theme-panel-hover: rgba(255, 255, 255, 0.6);
+  --theme-border: rgba(255, 255, 255, 0.65);
+  --theme-accent: #087bb9;
+  --theme-accent-text: #ffffff;
+}
+
+:root[data-theme='midnight-radar'] {
+  --weather-background:
+    radial-gradient(70% 60% at 92% 5%, rgba(19, 136, 198, 0.2) 0%, transparent 65%),
+    repeating-radial-gradient(ellipse at 74% 24%, rgba(55, 211, 255, 0.07) 0 1px, transparent 2px 56px),
+    linear-gradient(145deg, #07111f 0%, #0a1b2e 48%, #060d18 100%);
+  --theme-panel: rgba(7, 26, 44, 0.92);
+  --theme-panel-hover: rgba(18, 58, 86, 0.94);
+  --theme-border: rgba(82, 208, 255, 0.3);
+  --theme-accent: #38d7ff;
+  --theme-accent-text: #03141f;
+}
+
+:root[data-theme='midnight'] {
+  --weather-background:
+    radial-gradient(85% 90% at 90% 0%, rgba(36, 104, 183, 0.28) 0%, transparent 65%),
+    radial-gradient(90% 90% at 0% 100%, rgba(6, 42, 83, 0.72) 0%, transparent 60%),
+    linear-gradient(155deg, #101827 0%, #111d30 48%, #09111e 100%);
+  --theme-panel: rgba(117, 151, 193, 0.1);
+  --theme-panel-hover: rgba(117, 151, 193, 0.19);
+  --theme-border: rgba(187, 215, 255, 0.2);
+  --theme-accent: #78bbff;
+  --theme-accent-text: #0b1c30;
+}
+
+.theme-selector {
+  position: absolute;
+  z-index: 20;
+  top: 1.25rem;
+  right: 1.5rem;
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  border: 1px solid var(--theme-border);
+  border-radius: 0.85rem;
+  background: var(--theme-panel);
+  padding: 0.5rem 0.65rem;
+  color: rgba(255, 255, 255, 0.7);
+  box-shadow: 0 8px 28px rgba(8, 18, 31, 0.16);
+  backdrop-filter: blur(18px);
+}
+
+.theme-selector__label {
+  font-size: 0.7rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.theme-selector__select {
+  min-width: 8rem;
+  appearance: auto;
+  border: 0;
+  border-radius: 0.5rem;
+  background: var(--theme-accent);
+  padding: 0.4rem 0.55rem;
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: var(--theme-accent-text);
+  cursor: pointer;
+}
+
+.theme-selector__select:focus-visible {
+  outline: 2px solid white;
+  outline-offset: 2px;
+}
+
+:root[data-theme='skyglass'] body {
+  font-family: ui-rounded, "SF Pro Rounded", "Segoe UI", sans-serif;
+}
+
+:root[data-theme='skyglass'] aside,
+:root[data-theme='skyglass'] section,
+:root[data-theme='skyglass'] .weather-map-card {
+  border-color: rgba(230, 250, 255, 0.52) !important;
+  background: rgba(234, 250, 255, 0.16) !important;
+  box-shadow: 0 12px 30px rgba(7, 74, 118, 0.14);
+}
+
+:root[data-theme='skyglass'] aside {
+  background: rgba(8, 81, 132, 0.24) !important;
+}
+
+:root[data-theme='skyglass'] input {
+  border-color: rgba(230, 250, 255, 0.48) !important;
+  background: rgba(245, 253, 255, 0.16) !important;
+}
+
+:root[data-theme='midnight-radar'] body {
+  font-family: "Arial Narrow", "Roboto Condensed", "Segoe UI", sans-serif;
+}
+
+:root[data-theme='midnight-radar'] aside,
+:root[data-theme='midnight-radar'] section,
+:root[data-theme='midnight-radar'] .weather-map-card {
+  border-color: rgba(71, 202, 255, 0.2) !important;
+  background: rgba(5, 21, 37, 0.86) !important;
+  border-radius: 0.75rem !important;
+  box-shadow: inset 0 1px rgba(118, 225, 255, 0.05), 0 10px 28px rgba(0, 0, 0, 0.26);
+}
+
+:root[data-theme='midnight-radar'] aside {
+  background: rgba(3, 13, 24, 0.9) !important;
+}
+
+:root[data-theme='midnight-radar'] input {
+  border-color: rgba(71, 202, 255, 0.26) !important;
+  background: rgba(8, 35, 57, 0.86) !important;
+}
+
+:root[data-theme='midnight-radar'] .mx-auto.flex.max-w-5xl {
+  gap: 0.55rem;
+}
+
+:root[data-theme='midnight-radar'] .grid.grid-cols-2 {
+  gap: 0.55rem;
+}
+
+:root[data-theme='midnight-radar'] .text-\[11px\],
+:root[data-theme='midnight-radar'] .text-xs {
+  letter-spacing: 0.05em;
+}
+
+:root[data-theme='midnight-radar'] .weather-map-marker__pin {
+  background: #38d7ff;
+  box-shadow: 0 0 14px rgba(56, 215, 255, 0.85);
+}
+
+@media (max-width: 640px) {
+  .theme-selector {
+    top: 0.75rem;
+    right: 0.75rem;
+  }
+
+  .theme-selector {
+    gap: 0.4rem;
+    padding: 0.4rem 0.5rem;
+  }
 }
 
 button,
@@ -40,4 +214,209 @@ input:focus-visible {
 
 ::-webkit-scrollbar-track {
   background: transparent;
+}
+
+.weather-map-card {
+  @apply overflow-hidden rounded-2xl border border-white/15 bg-white/[0.08] backdrop-blur-xl;
+}
+
+.weather-map-card__header,
+.weather-map-dialog__header {
+  @apply flex items-center justify-between gap-4 p-4;
+}
+
+.weather-map-card__eyebrow {
+  @apply flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-[0.14em] text-white/60;
+}
+
+.weather-map-card h2,
+.weather-map-dialog h2 {
+  @apply mt-1 text-lg font-medium text-white;
+}
+
+.weather-map-card__expand,
+.weather-map-dialog__close {
+  @apply flex shrink-0 items-center gap-1.5 rounded-full border border-white/15 bg-white/[0.08] px-3 py-1.5 text-xs font-medium text-white/85 backdrop-blur-xl hover:bg-white/[0.16];
+}
+
+.weather-map-card__map {
+  height: 19rem;
+}
+
+.weather-map {
+  height: 100%;
+  width: 100%;
+  background: #7593aa;
+  font-family: inherit;
+}
+
+.weather-map .leaflet-control-attribution {
+  @apply bg-slate-950/65 text-[9px] text-white/70;
+}
+
+.weather-map .leaflet-control-attribution a {
+  @apply text-white/80;
+}
+
+.weather-map-marker-shell {
+  background: transparent;
+  border: 0;
+}
+
+.weather-map-marker {
+  display: flex;
+  min-width: 160px;
+  flex-direction: column;
+  align-items: center;
+}
+
+.weather-map-marker__label {
+  max-width: 160px;
+  overflow: hidden;
+  border: 1px solid rgba(255, 255, 255, 0.34);
+  border-radius: 12px;
+  background: rgba(18, 36, 52, 0.88);
+  padding: 5px 8px;
+  box-shadow: 0 5px 18px rgba(5, 15, 25, 0.3);
+  color: #fff;
+  line-height: 1.25;
+  text-align: center;
+  backdrop-filter: blur(12px);
+}
+
+.weather-map-marker__name,
+.weather-map-marker__weather {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.weather-map-marker__name {
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.weather-map-marker__weather {
+  margin-top: 1px;
+  font-size: 9px;
+  opacity: 0.75;
+}
+
+.weather-map-marker__pin {
+  position: relative;
+  display: block;
+  width: 15px;
+  height: 15px;
+  transform: rotate(45deg);
+  border: 2px solid #fff;
+  border-radius: 50% 50% 50% 0;
+  background: #58b8ff;
+  box-shadow: 0 3px 8px rgba(5, 15, 25, 0.4);
+}
+
+.weather-map-marker__pin::after {
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  width: 5px;
+  height: 5px;
+  border-radius: 9999px;
+  background: #fff;
+  content: '';
+}
+
+.weather-map-marker.is-selected .weather-map-marker__label {
+  border-color: rgba(255, 255, 255, 0.9);
+  background: rgba(32, 111, 177, 0.94);
+}
+
+.weather-map-marker.is-selected .weather-map-marker__pin {
+  background: #f7c94a;
+}
+
+.weather-map-popup .leaflet-popup-content-wrapper,
+.weather-map-popup .leaflet-popup-tip {
+  background: rgba(15, 31, 46, 0.95);
+  color: #fff;
+}
+
+.weather-map-popup .leaflet-popup-content {
+  margin: 12px 14px;
+}
+
+.weather-map-popup__title {
+  font-weight: 700;
+}
+
+.weather-map-popup__weather {
+  margin-top: 2px;
+  font-size: 12px;
+  color: rgba(255, 255, 255, 0.72);
+}
+
+.weather-map-popup button {
+  margin-top: 10px;
+  border-radius: 9999px;
+  background: rgba(255, 255, 255, 0.92);
+  padding: 5px 9px;
+  font-size: 12px;
+  font-weight: 700;
+  color: #183247;
+}
+
+.weather-map-card__empty {
+  @apply border-t border-white/10 px-4 py-2.5 text-center text-xs text-white/65;
+}
+
+.weather-map-dialog-backdrop {
+  position: fixed;
+  z-index: 50;
+  display: flex;
+  align-items: stretch;
+  justify-content: center;
+  padding: 1rem;
+  background: rgba(3, 13, 22, 0.72);
+  inset: 0;
+  backdrop-filter: blur(16px);
+}
+
+.weather-map-dialog {
+  display: flex;
+  width: min(1100px, 100%);
+  flex-direction: column;
+  overflow: hidden;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  border-radius: 24px;
+  background: #172e40;
+  box-shadow: 0 24px 80px rgba(0, 0, 0, 0.45);
+}
+
+.weather-map-dialog__header {
+  flex: 0 0 auto;
+}
+
+.weather-map-dialog__map {
+  min-height: 0;
+  flex: 1;
+}
+
+@media (max-width: 640px) {
+  .weather-map-card__map {
+    height: 16rem;
+  }
+
+  .weather-map-dialog-backdrop {
+    padding: 0;
+  }
+
+  .weather-map-dialog {
+    width: 100%;
+    border: 0;
+    border-radius: 0;
+  }
+
+  .weather-map-dialog__header {
+    padding: 1rem;
+  }
 }
