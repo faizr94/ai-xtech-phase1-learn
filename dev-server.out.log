@@ -1,0 +1,18 @@
+
+> weather-starter@0.1.0 dev
+> node scripts/dev.mjs
+
+
+portless
+
+Starting proxy...
+HTTP proxy started on port 1355
+-- weather-starter.localhost (auto-resolves to 127.0.0.1)
+-- Name "weather-starter" (from --name flag)
+-- Using port 4716
+
+  -> http://weather-starter.localhost:1355
+
+Running: PORT=4716 HOST=127.0.0.1 PORTLESS_URL=http://weather-starter.localhost:1355 tsx watch backend/src/server.ts
+
+{"level":30,"time":1785233771225,"service":"weather-starter","url":"http://127.0.0.1:4716","msg":"Weather Starter listening"}
