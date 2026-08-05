@@ -1,0 +1,50 @@
+---
+title: Weather data
+description: How Weather Starter combines data.gov.sg feeds into a saved snapshot.
+---
+
+`SingaporeWeatherClient` reads several Singapore government weather feeds and normalizes them into one `WeatherSnapshot`. The client uses an 8-second timeout by default and identifies itself as `weather-starter/0.1 (educational project)`.
+
+## Data sources
+
+| Data | Endpoint |
+| --- | --- |
+| 2-hour area forecast | `https://api-open.data.gov.sg/v2/real-time/api/two-hr-forecast` |
+| Temperature | `https://api-open.data.gov.sg/v2/real-time/api/air-temperature` |
+| Humidity | `https://api-open.data.gov.sg/v2/real-time/api/relative-humidity` |
+| Rainfall | `https://api-open.data.gov.sg/v2/real-time/api/rainfall` |
+| Wind speed and direction | `https://api-open.data.gov.sg/v2/real-time/api/wind-speed`, `wind-direction` |
+| UV index | `https://api-open.data.gov.sg/v2/real-time/api/uv` |
+| PSI and PM2.5 | `https://api-open.data.gov.sg/v2/real-time/api/psi`, `pm25` |
+| 24-hour forecast | `https://api-open.data.gov.sg/v2/real-time/api/twenty-four-hr-forecast` |
+| 4-day forecast | `https://api.data.gov.sg/v1/environment/4-day-weather-forecast` |
+
+## Coordinate matching
+
+The provider’s station networks differ by metric. For temperature, humidity, rainfall, and wind, the client selects the closest station that actually has a reading for the saved coordinate. It separately chooses the nearest forecast area and air-quality region. The 24-hour forecast uses fixed approximate regional coordinates to choose a Singapore region.
+
+```mermaid
+flowchart TD
+  Coordinate[Saved latitude and longitude]
+  Areas[Forecast area metadata]
+  Stations[Metric station metadata and readings]
+  Regions[Air-quality and forecast regions]
+  Snapshot[Normalized WeatherSnapshot]
+
+  Coordinate --> Areas
+  Coordinate --> Stations
+  Coordinate --> Regions
+  Areas -->|nearest area condition| Snapshot
+  Stations -->|nearest available reading per metric| Snapshot
+  Regions -->|nearest region values| Snapshot
+```
+
+## Partial failures
+
+Provider requests are started concurrently with `Promise.allSettled`. A failed metric leaves only that metric as `null`, allowing the remaining available data to be displayed and persisted. If the 2-hour forecast fails, the client creates an `Unavailable` fallback snapshot; the other fulfilled feeds can still contribute values.
+
+Provider errors include timeouts, connectivity failures, non-success responses, rate limiting (`429`), and rejected API keys (`401` or `403`). An optional `WEATHER_API_KEY` is sent as the `x-api-key` header.
+
+## Freshness and storage
+
+`observed_at` is set to the newest available timestamp across the collected feeds. The application stores the resulting snapshot on the location row. No scheduled refresh or historical reading table exists: a new snapshot is written only when a location is created or explicitly refreshed.

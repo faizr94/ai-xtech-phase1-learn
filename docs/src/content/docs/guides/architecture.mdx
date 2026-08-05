@@ -1,0 +1,72 @@
+---
+title: Architecture
+description: How the React app, Express API, SQLite store, and Singapore weather services fit together.
+---
+
+Weather Starter is one Node-based application in development and production. The browser talks only to relative `/api` URLs. Express owns the API and, outside tests, also serves the Vite development middleware or the production frontend bundle.
+
+## System overview
+
+```mermaid
+flowchart LR
+  Browser[React dashboard in the browser]
+  Portless[Portless local proxy]
+  Express[Express application]
+  Vite[Vite middleware in development]
+  Static[Built frontend in production]
+  SQLite[(SQLite: backend/weather.db)]
+  Weather[data.gov.sg weather APIs]
+  Tiles[OpenStreetMap tile service]
+
+  Browser -->|HTTP and relative /api requests| Portless
+  Portless --> Express
+  Express -->|development SPA assets| Vite
+  Express -->|production SPA assets| Static
+  Express -->|location records and latest snapshots| SQLite
+  Express -->|forecast and observation requests| Weather
+  Browser -->|map tiles| Tiles
+```
+
+`scripts/dev.mjs` starts Portless and runs `tsx watch backend/src/server.ts`. The backend creates a Vite server in middleware mode during development. In production, `scripts/start.mjs` runs the compiled backend with `NODE_ENV=production`, and Express serves `frontend/dist`.
+
+## Application layers
+
+| Layer | Responsibility | Key location |
+| --- | --- | --- |
+| Frontend | Renders locations, weather details, map, themes, and UI state. | `frontend/src/` |
+| API client | Makes browser requests to relative `/api` endpoints and sends interaction logs. | `frontend/src/api.ts` |
+| Store | Loads locations and coordinates add, delete, refresh, selection, and request state. | `frontend/src/state/store.tsx` |
+| HTTP server | Configures JSON handling, request logs, health check, API routes, and SPA serving. | `backend/src/server.ts` |
+| Location routes | Validates requests and maps them to database and provider operations. | `backend/src/routes/locations.ts` |
+| Weather client | Normalizes data.gov.sg responses into one `WeatherSnapshot`. | `backend/src/weather.ts` |
+| Persistence | Runs migrations and reads or updates `locations`. | `backend/src/db.ts`, `backend/src/schema.ts` |
+
+## Creating and refreshing a location
+
+When a user adds a coordinate, the API saves it first. It then attempts a weather refresh. A temporary provider failure does not discard the newly saved location: the create endpoint still returns `201 Created` with the default, unrefreshed weather state. A direct refresh request, by contrast, returns `502` for provider failures.
+
+```mermaid
+sequenceDiagram
+  participant UI as React store
+  participant API as Express locations router
+  participant DB as SQLite via Drizzle
+  participant Provider as data.gov.sg
+
+  UI->>API: POST /api/locations { latitude, longitude }
+  API->>API: Validate Singapore coordinate bounds
+  API->>DB: Insert location with default weather
+  DB-->>API: Location record
+  API->>Provider: Fetch forecasts and readings in parallel
+  Provider-->>API: Available weather data
+  API->>DB: Update latest weather snapshot
+  DB-->>API: Updated location
+  API-->>UI: 201 Created with location
+```
+
+The frontend reloads the location list after a successful create or refresh. Its selected location defaults to the first saved record when no selection exists.
+
+## Persistence model
+
+The database table stores one row per coordinate. A unique index prevents duplicate latitude/longitude pairs. Weather fields such as condition, temperature, wind, air quality, forecast periods, and daily forecast are columns on that row; the two forecast collections are stored as JSON text.
+
+This design optimizes normal reads: `GET /api/locations` reads SQLite and does not contact the external provider. It does not retain a history of refreshes.

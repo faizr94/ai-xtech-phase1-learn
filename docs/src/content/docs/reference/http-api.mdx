@@ -1,0 +1,87 @@
+---
+title: HTTP API
+description: Endpoints served by the Weather Starter Express application.
+---
+
+All application endpoints are served by the Express backend. The browser uses relative URLs, so the same API works through Vite middleware during development and the compiled Express server in production.
+
+## Health
+
+### `GET /health`
+
+Returns a basic process health response.
+
+```json
+{ "status": "healthy" }
+```
+
+## Locations
+
+### `GET /api/locations`
+
+Lists saved locations in reverse creation order, with newest IDs breaking ties.
+
+```json
+{
+  "locations": [
+    {
+      "id": 1,
+      "latitude": 1.35,
+      "longitude": 103.85,
+      "created_at": "2026-08-03T12:00:00",
+      "weather": {
+        "condition": "Cloudy",
+        "temperature_c": 29,
+        "forecast_periods": [],
+        "daily_forecast": []
+      }
+    }
+  ]
+}
+```
+
+### `POST /api/locations`
+
+Creates a location and then attempts to populate its weather snapshot.
+
+```json
+{ "latitude": 1.35, "longitude": 103.85 }
+```
+
+Coordinates must be numeric and within Singapore: latitude `1.1`–`1.5`, longitude `103.6`–`104.1`.
+
+| Status | Meaning |
+| --- | --- |
+| `201` | The location was saved. A weather-provider failure still returns the saved location with default weather. |
+| `409` | A location already exists for the exact coordinate pair. |
+| `422` | Coordinates are missing, non-numeric, or outside the Singapore bounds. |
+
+### `GET /api/locations/:locationId`
+
+Returns one saved location, including its latest weather snapshot. Returns `404` with `{ "detail": "Location not found" }` when the ID is absent.
+
+### `DELETE /api/locations/:locationId`
+
+Deletes a saved location and returns `204 No Content`. It returns `404` when no matching location exists.
+
+### `POST /api/locations/:locationId/refresh`
+
+Fetches fresh provider data for a saved location, writes the latest snapshot, and returns the updated location.
+
+| Status | Meaning |
+| --- | --- |
+| `200` | Refresh succeeded. |
+| `404` | The location does not exist. |
+| `502` | The weather provider could not provide the refresh. |
+
+## Frontend interaction logs
+
+### `POST /api/logs`
+
+The React client uses this endpoint for best-effort interaction logging. The request body includes an `event` name, optional object `metadata`, and an optional `page` path. Valid event names match lowercase letters followed by lowercase letters, digits, `_`, `.`, `:`, or `-`, with a total length of 2–64 characters.
+
+Successful log requests return `204 No Content`; invalid event names return `422` with `{ "detail": "event is required" }`.
+
+## Snapshot shape
+
+A location’s `weather` object may contain `null` values when a particular provider feed is unavailable. Key fields include `condition`, `observed_at`, `area`, `temperature_c`, `humidity_percent`, `rainfall_mm`, `wind_speed_knots`, `wind_direction_degrees`, `uv_index`, `psi_twenty_four_hourly`, `pm25_one_hourly`, `forecast_low_c`, `forecast_high_c`, `forecast_periods`, and `daily_forecast`.

@@ -1,0 +1,54 @@
+---
+title: Development
+description: Local setup, environment configuration, commands, testing, and database behavior.
+---
+
+## Prerequisites
+
+Use a current Node.js installation and npm. Install all dependencies from the repository root:
+
+```bash
+npm install
+```
+
+## Environment variables
+
+Copy `.env.example` to `.env` if you need to override defaults.
+
+| Variable | Default | Purpose |
+| --- | --- | --- |
+| `WEATHER_API_KEY` | unset | Optional data.gov.sg API key for higher rate limits. Light local use works without it. |
+| `PORTLESS_PORT` | `1355` | Portless proxy port used by the local browser URL. |
+| `PORTLESS_HTTPS` | `0` | Set to `1` to use HTTPS through Portless. |
+| `DATABASE_PATH` | `backend/weather.db` | Alternative path for the SQLite database. |
+| `PORT` | `3000` | Backend listener port when running the compiled server directly. |
+| `LOG_LEVEL` | `info` outside tests | Pino log level. |
+| `LOG_FILE_PATH` | `backend/logs/app.log` | Destination for the file log. |
+
+The frontend uses relative API paths, so it does not need an API base URL for the normal integrated app flow. `frontend/.env.local.example` documents optional frontend-specific backend target settings.
+
+## Commands
+
+| Command | Description |
+| --- | --- |
+| `npm run dev` | Start Express and Vite through Portless. |
+| `npm run build` | Build the frontend and compile backend TypeScript. |
+| `npm run start` | Serve the compiled production application. Run `npm run build` first. |
+| `npm run docs` | Start the Starlight documentation server. |
+| `npm run doctor` | Check `/health` and `/api/locations` on `http://127.0.0.1:3000`, or `WEATHER_STARTER_URL`. |
+| `npm test` | Run the Vitest API test suite once. |
+| `npm run db:generate` | Generate a Drizzle migration after a schema change. |
+| `npm run db:migrate` | Run Drizzle migration tooling. |
+| `npm run reset` | Delete the local database and its WAL files. |
+
+On Windows PowerShell, the existing test scripts use POSIX inline environment variable syntax. Use `npx vitest run` for a one-off test run instead.
+
+## Database and migrations
+
+`backend/src/db.ts` opens SQLite with WAL mode and applies the generated migrations from `backend/drizzle/` when the module is loaded. Schema changes belong in `backend/src/schema.ts`; generate and review a migration instead of changing generated migration metadata by hand.
+
+`npm run reset` permanently removes the local SQLite database plus its `-shm` and `-wal` files. It is useful for a clean development state, but it removes saved locations and snapshots.
+
+## Testing approach
+
+Route tests create a temporary database and inject a fake `WeatherClient` into `createApp`. This keeps API tests deterministic and avoids live calls to data.gov.sg. Add backend behavior tests under `backend/src/**/*.test.ts` and preserve that dependency-injection pattern.

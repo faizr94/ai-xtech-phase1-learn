@@ -1,0 +1,6 @@
+```mermaid
+flowchart LR
+    A[Client] --> B[Frontend]
+    B --> C[Backend]
+    C --> D[(Database)]
+```

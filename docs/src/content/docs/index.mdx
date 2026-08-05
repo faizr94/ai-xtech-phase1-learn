@@ -1,0 +1,41 @@
+---
+title: Weather Starter
+description: A TypeScript weather dashboard for saved Singapore locations.
+template: splash
+hero:
+  title: Weather Starter
+  tagline: A full-stack TypeScript dashboard that saves Singapore locations and their latest weather snapshot.
+  actions:
+    - text: Explore the architecture
+      link: /guides/architecture/
+      icon: right-arrow
+    - text: HTTP API
+      link: /reference/http-api/
+      icon: document
+---
+
+Weather Starter is a React dashboard backed by an Express API and a local SQLite database. Add a coordinate within Singapore, and the app fetches weather data from data.gov.sg, stores the latest snapshot, and presents it in the dashboard and map.
+
+## What it includes
+
+- A React 18 and Vite single-page application with saved-location search, weather cards, a Leaflet map, and selectable themes.
+- An Express API that validates Singapore coordinates, persists locations, refreshes weather, and records frontend interaction events.
+- A SQLite database accessed through Drizzle ORM. The database keeps the latest snapshot for each location rather than a historical time series.
+- A data.gov.sg client that combines forecast, station readings, UV, and air-quality feeds.
+
+## Run the app
+
+Install workspace dependencies from the repository root, then start the development server:
+
+```bash
+npm install
+npm run dev
+```
+
+Portless exposes the application at `http://weather-starter.localhost:1355` by default. Use `npm run docs` to work on this documentation site.
+
+## Learn more
+
+- [Architecture](/guides/architecture/) explains the browser-to-provider data path and persistence model.
+- [Development](/guides/development/) covers commands, environment variables, testing, and local data.
+- [HTTP API](/reference/http-api/) lists the service endpoints and their behavior.
